@@ -1,13 +1,13 @@
-from typing import Dict, Optional, TypeVar
+from typing import TypeVar
 
 TK = TypeVar("TK", int, float)
 TV = TypeVar("TV", int, float)
 
 
 def interpolate_from_table(
-    table: Dict[TK, TV],
+    table: dict[TK, TV],
     x: TV,
-) -> Optional[float]:
+) -> float | None:
     """
     Linearly interpolate a value from a dictionary describing
     a piecewise linear function.
