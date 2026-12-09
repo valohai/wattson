@@ -1,5 +1,8 @@
 from wattson import data
-from wattson.consts import RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS
+from wattson.consts import (
+    COMPENSATION_DETAILS,
+    RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS,
+)
 from wattson.interpolation import interpolate_from_table
 from wattson.types import EmissionsEstimation, InstanceData, RegionData
 
@@ -40,8 +43,15 @@ def calculate_scope_3(instance: InstanceData, hours: float) -> float:
     return instance.manufacture_co2eq_g_per_hour * hours
 
 
+def is_compensated(provider: str, region: str) -> bool:
+    if provider == "aws":
+        return region in RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS
+    return True
+
+
 def estimate_carbon_emissions(
     *,
+    provider: str,
     region: str,
     instance_type: str,
     hours: float,
@@ -49,14 +59,24 @@ def estimate_carbon_emissions(
 ) -> EmissionsEstimation:
     """
     Estimates the carbon emissions of a given region and instance type.
-    :param region: AWS region used.
-    :param instance_type: The instance type used.
+    :param provider: The cloud provider: `aws`, `azure` or `gcp`.
+    :param region: The cloud provider's region used, e.g. `eu-west-1` (AWS),
+                   `westeurope` (Azure) or `europe-west1` (GCP).
+    :param instance_type: The instance type used, e.g. `m5.large` (AWS),
+                          `Standard_D2s_v5` (Azure) or `n2-standard-2` (GCP).
     :param hours: Execution time in hours.
     :param load_percentage: The instance average CPU load % 0-100.
     :return: The estimated carbon emissions in eCO2eq.
     """
-    instance = data.instance_data.get(instance_type)
-    region_details = data.region_data.get(region)
+    instance_name, region_name = instance_type, region
+    if provider == "azure":
+        # The data has Azure's names in lower case, without the "Standard_" prefix
+        # of instance types and the spaces of regions' display names.
+        instance_name = instance_type.lower().removeprefix("standard_")
+        region_name = region.lower().replace(" ", "")
+
+    instance = data.load_instance_data(provider).instances.get(instance_name)
+    region_details = data.load_region_data(provider).regions.get(region_name)
 
     if not instance:
         raise ValueError(f"Instance type {instance_type} not found.")
@@ -70,16 +90,11 @@ def estimate_carbon_emissions(
     if hours < 0:
         raise ValueError(f"Hours {hours} must be positive.")
 
-    compensated = False
-    details = ""
-    if region in RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS:
-        compensated = True
-        details = (
-            "The non-renewable energy used in this AWS region has been compensated by renewable energy credits. "
-            "See https://sustainability.aboutamazon.com/products-services/aws-cloud"
-        )
+    compensated = is_compensated(provider, region_name)
+    details = COMPENSATION_DETAILS[provider] if compensated else ""
 
     return EmissionsEstimation(
+        provider=provider,
         region=region,
         hours=hours,
         instance_type=instance_type,

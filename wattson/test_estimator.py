@@ -1,7 +1,7 @@
 import pytest
 
 from wattson.consts import RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS
-from wattson.data import instance_data, region_data
+from wattson.data import load_instance_data, load_region_data
 from wattson.estimator import (
     calculate_scope_2,
     calculate_scope_3,
@@ -9,8 +9,8 @@ from wattson.estimator import (
     estimate_carbon_emissions,
 )
 
-SAMPLE_INSTANCE = instance_data["db.m4.10xlarge"]
-SAMPLE_REGION = region_data["eu-north-1"]
+SAMPLE_INSTANCE = load_instance_data("aws").instances["db.m4.10xlarge"]
+SAMPLE_REGION = load_region_data("aws").regions["eu-north-1"]
 
 
 def test_calculate_scope_2() -> None:
@@ -49,6 +49,7 @@ def test_complete_estimate(
     load = 50
 
     result = estimate_carbon_emissions(
+        provider="aws",
         instance_type=instance_type,
         hours=hours,
         load_percentage=load,
@@ -62,11 +63,41 @@ def test_complete_estimate(
     assert result.compensated == has_compensation
 
 
+@pytest.mark.parametrize(
+    ("provider", "region", "instance_type", "expected_emissions", "company"),
+    [
+        ("azure", "westeurope", "d4ads_v5", 5.7, "Microsoft"),
+        ("azure", "West Europe", "Standard_D4ads_v5", 5.7, "Microsoft"),
+        ("gcp", "europe-north1", "n2-standard-8", 3.2, "Google"),
+    ],
+)
+def test_other_providers(
+    provider: str,
+    region: str,
+    instance_type: str,
+    expected_emissions: float,
+    company: str,
+) -> None:
+    result = estimate_carbon_emissions(
+        provider=provider,
+        region=region,
+        instance_type=instance_type,
+        hours=1,
+    )
+    assert result.provider == provider
+    # Cross-validated with api.boavizta.org
+    assert round(result.scope_2_co2eq + result.scope_3_co2eq, 1) == expected_emissions
+    assert result.compensated
+    assert company in result.details
+
+
 def test_compensated_regions_are_known() -> None:
-    assert set(RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS) <= set(region_data)
+    regions = load_region_data("aws").regions
+    assert set(RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS) <= set(regions)
 
 
 @pytest.mark.parametrize("value_set", [
+    {"region": "eu-north-1", "instance_type": "db.m4.10xlarge", "hours": 1, "provider": "xx"},
     {"region": "xx-mars", "instance_type": "db.m4.10xlarge", "hours": 1},
     {"region": "eu-north-1", "instance_type": "deep.thought", "hours": 1},
     {"region": "eu-north-1", "instance_type": "db.m4.10xlarge", "hours": -1},
@@ -74,4 +105,4 @@ def test_compensated_regions_are_known() -> None:
 ])  # fmt: skip
 def test_nonsensical_values(value_set: dict) -> None:  # type: ignore[type-arg]
     with pytest.raises(ValueError):
-        estimate_carbon_emissions(**value_set)
+        estimate_carbon_emissions(**{"provider": "aws", **value_set})

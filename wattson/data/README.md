@@ -27,8 +27,8 @@ Some things to know about the Azure and GCP data:
 - GCP has a PUE for some regions, and an average for the others.
 
 The first line of each file notes the BoaviztAPI version or the Cloud Carbon Footprint
-commit it was generated from. These are also available as `instance_data_source`
-and `region_data_source` in `wattson.data`.
+commit it was generated from. `load_instance_data()` and `load_region_data()`
+in `wattson.data` return that as `.source`, along with the data.
 
 To refresh the data from the latest BoaviztAPI release and the latest
 Cloud Carbon Footprint commit, run the following from the repository root:
