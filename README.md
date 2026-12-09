@@ -31,15 +31,20 @@ The returned value will be of the type `wattson.EmissionsEstimation` and have th
 - `instance_type`: The instance type of the original computation.
 - `avg_load`: The average CPU load during the original computation (defaults to 50% if not specified).
 - `scope_2_co2eq`: The estimated CO2 emissions for the electricity used in the original computation.
-- `scope_3_co2eq`: The estimated CO2 emissions for manufacturing of the device used in the original computation, assuming a 4-year usage.
+- `scope_3_co2eq`: The estimated CO2 emissions for manufacturing of the device used in the original computation, amortized over the hardware's lifetime.
 - `compensated`: Were any of the emissions of the original computation compensated using e.g. carbon emissions compensation or renewable energy credits.
 - `details`: Any additional details about e.g. the compensation methodology.
 
 ## Acknowledgements
 
-This project uses the [EC2 Carbon Emissions Dataset by Teads Engineering](https://docs.google.com/spreadsheets/d/1DqYgQnEDLQVQm5acMAhLgHLD8xXCG9BIrk-_Nv6jF3k/).
+Instance power consumption and manufacturing emissions are computed with [BoaviztAPI](https://github.com/Boavizta/boaviztapi) by [Boavizta](https://boavizta.org/).
+
+Regional grid emissions factors and PUE are from [Cloud Carbon Footprint](https://github.com/cloud-carbon-footprint/cloud-carbon-footprint).
+
+See [wattson/data/README.md](wattson/data/README.md) for how the data is generated.
 
 ## Licenses
 
 - The library code is **Copyright (c) 2022 Valohai, licensed under the MIT License.**
-- The Teads Engineering EC2 Carbon Emissions Dataset is **licensed under the Creative Commons Attribution 4.0 International License.**
+- BoaviztAPI, which the instance data is derived from, is **licensed under the GNU Affero General Public License v3.0.**
+- Cloud Carbon Footprint, which the region data is derived from, is **licensed under the Apache License 2.0.**
