@@ -1,0 +1,40 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+[[repos]]
+repo = "https://github.com/astral-sh/ruff-pre-commit"
+rev = "9026c9127e153371d7a78dfcb0c45ae2046a3d10"  # frozen: v0.17.6
+hooks = [
+  { id = "ruff-check", args = ["--fix"] },
+  { id = "ruff-format" }
+]
+
+[[repos]]
+repo = "https://github.com/pre-commit/mirrors-mypy"
+rev = "ad26ebfa797fcb9b8f83275937c1c1d6e126719c"
+hooks = [
+  {
+    id = "mypy",
+    additional_dependencies = [
+      "types-PyYAML",
+      "types-requests"
+    ]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "3e8a8703264a2f4a69428a0aa4dcb512790b2c8c"
+hooks = [
+  { id = "debug-statements" },
+  { id = "end-of-file-fixer" },
+  { id = "trailing-whitespace" }
+]
+
+[[repos]]
+repo = "https://github.com/crate-ci/typos"
+rev = "530a344fe896d73d3051f14d9985d10463c95fba"  # frozen: v1.53.0
+hooks = [
+  { id = "typos" }
+]

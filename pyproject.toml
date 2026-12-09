@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Carbon emissions calculator"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.7"
+requires-python = ">=3.10"
 authors = [
     { name = "Valohai", email = "info@valohai.com" },
 ]
