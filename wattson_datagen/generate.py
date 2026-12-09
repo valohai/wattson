@@ -1,7 +1,6 @@
 import csv
 import io
-
-import black
+import subprocess
 
 from wattson.types import InstanceData, RegionData
 
@@ -80,7 +79,11 @@ data_license = "Teads Engineering, CC BY 4.0"
     )
     print("region_data=", convert_region_data(), file=out)
     print("instance_data=", convert_instance_data(), file=out)
-    res = black.format_str(out.getvalue(), mode=black.FileMode(line_length=120))
+    res = subprocess.check_output(
+        ["ruff", "format", "--isolated", "--line-length=120", "-"],
+        input=out.getvalue(),
+        text=True,
+    )
     return res.replace("# fmt: on", "# fmt: off")
 
 
