@@ -9,23 +9,33 @@
 
 Wattson is a Python library for estimating cloud compute carbon emissions.
 
-It currently supports estimating emissions for a range of Amazon EC2 instances in a variety of regions.
+It currently supports estimating emissions for a range of Amazon EC2, Microsoft Azure and Google Compute Engine instances in a variety of regions.
 
 ## Usage
 You can install this package with pip by running `pip install valohai-wattson`.
 
 If you are currently using AWS instances, you can calculate the carbon emissions for your instances using the following code:
 ```
-from wattson import estimate_carbon_emissions
+from wattson.estimator import estimate_carbon_emissions
 
 training_emissions = estimate_carbon_emissions(
+    provider='aws',
     instance_type='c4.2xlarge',
     region='us-east-1',
     hours=1,
-    load_percentage=0.5,
+    load_percentage=50,
 )
 ```
-The returned value will be of the type `wattson.EmissionsEstimation` and have the following information:
+For Azure or Google Cloud instances, pass `provider="azure"` or `provider="gcp"` instead:
+```
+training_emissions = estimate_carbon_emissions(
+    provider='gcp',
+    instance_type='n2-standard-8',
+    region='europe-north1',
+    hours=1,
+)
+```
+The returned value will be of the type `wattson.types.EmissionsEstimation` and have the following information:
 - `data_license`: The license of the data used to estimate the emissions.
 - `region`: The region the original computation was performed in.
 - `instance_type`: The instance type of the original computation.
@@ -34,6 +44,7 @@ The returned value will be of the type `wattson.EmissionsEstimation` and have th
 - `scope_3_co2eq`: The estimated CO2 emissions for manufacturing of the device used in the original computation, amortized over the hardware's lifetime.
 - `compensated`: Were any of the emissions of the original computation compensated using e.g. carbon emissions compensation or renewable energy credits.
 - `details`: Any additional details about e.g. the compensation methodology.
+- `provider`: The cloud provider of the original computation.
 
 ## Acknowledgements
 

@@ -27,6 +27,8 @@ since 2022 and has been deprecated in favor of Boavizta's work.
   [Amazon's list of AWS regions](https://sustainability.aboutamazon.com/products-services/aws-cloud)
   whose electricity consumption was matched by renewable energy sources in 2025:
   24 regions, up from 5.
+- `estimate_carbon_emissions()` now requires a `provider` argument
+  (`"aws"`, `"azure"` or `"gcp"`), so existing calls need `provider="aws"` added.
 - Python 3.10 or newer is now required (previously 3.7).
 
 ### Added
@@ -35,8 +37,14 @@ since 2022 and has been deprecated in favor of Boavizta's work.
   including current-generation families such as Graviton4 (`c8g`, `m8g`, `r8g`), Xeon 6 (`c8i`, `m8i`, `r8i`) and `g7`.
   All previously supported instance types are still supported.
 - 15 more regions (38 in total, up from 23).
-- `wattson.data.instance_data_source` and `wattson.data.region_data_source` tell
-  which BoaviztAPI version and Cloud Carbon Footprint commit the data was generated from.
+- Support for Microsoft Azure (281 instance types, 77 region names) and
+  Google Cloud (339 machine types, 44 regions):
+  pass `provider="azure"` or `provider="gcp"` to `estimate_carbon_emissions()`.
+  `EmissionsEstimation` has a new `provider` field.
+  All Azure and Google Cloud estimates are marked as `compensated`, since
+  both [Microsoft](https://blogs.microsoft.com/blog/2026/02/18/a-milestone-achievement-in-our-journey-to-carbon-negative/)
+  and [Google](https://blog.google/company-news/outreach-and-initiatives/sustainability/2026-environmental-report/)
+  say they matched all of their global electricity consumption in 2025 with renewable energy.
 
 ## 22.5.0 (2022-05-11)
 

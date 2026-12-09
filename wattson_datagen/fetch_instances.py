@@ -3,8 +3,9 @@
 # dependencies = ["boaviztapi"]
 # ///
 """
-Compute power draw and embodied emissions for every AWS instance type known
-to BoaviztAPI, and write them to wattson/data/aws_instances_dataset.csv.
+Compute power draw and embodied emissions for every AWS, Azure and GCP instance
+type known to BoaviztAPI, and write them to
+wattson/data/{provider}_instances_dataset.csv.
 
 BoaviztAPI is used as a library, so this makes no network requests beyond
 installing the package. Run from the repository root with:
@@ -12,7 +13,7 @@ installing the package. Run from the repository root with:
     uv run wattson_datagen/fetch_instances.py
 
 This uses the latest release of BoaviztAPI, and notes its version
-on the first line of the output file.
+on the first line of the output files.
 """
 
 import csv
@@ -25,8 +26,8 @@ from boaviztapi.data.archetype import get_cloud_instance_archetype
 from boaviztapi.dto.device import Cloud
 from boaviztapi.dto.device.device import mapper_cloud_instance
 
-PROVIDER = "aws"
-OUTPUT_PATH = "wattson/data/aws_instances_dataset.csv"
+PROVIDERS = ("aws", "azure", "gcp")
+OUTPUT_PATH = "wattson/data/{provider}_instances_dataset.csv"
 LOAD_COLUMNS = {
     "watts_idle": 0,
     "watts_10": 10,
@@ -35,22 +36,38 @@ LOAD_COLUMNS = {
 }
 
 
-def get_instance_types() -> list[str]:
-    path = os.path.join(data_dir, "archetypes", "cloud", f"{PROVIDER}.csv")
+def get_output_name(provider: str, instance_type: str) -> str:
+    if provider == "azure":
+        # BoaviztAPI has some Azure instance types with the "Standard_" prefix
+        # of their full name, and some without. Wattson's names never have it.
+        return instance_type.removeprefix("standard_")
+    return instance_type
+
+
+def get_instance_types(provider: str) -> list[str]:
+    path = os.path.join(data_dir, "archetypes", "cloud", f"{provider}.csv")
     with open(path, newline="") as f:
-        return [row["id"] for row in csv.DictReader(f)]
+        instance_types = [row["id"] for row in csv.DictReader(f)]
+    # BoaviztAPI lists many Azure instance types both with and without the prefix,
+    # on slightly different host hardware. Use the one without the prefix for those.
+    return [
+        instance_type
+        for instance_type in instance_types
+        if get_output_name(provider, instance_type) == instance_type
+        or get_output_name(provider, instance_type) not in instance_types
+    ]
 
 
-def compute_instance(instance_type: str) -> dict[str, str]:
-    archetype = get_cloud_instance_archetype(instance_type, PROVIDER)
+def compute_instance(provider: str, instance_type: str) -> dict[str, str]:
+    archetype = get_cloud_instance_archetype(instance_type, provider)
     if not archetype:
         raise ValueError(f"No archetype for {instance_type}")
-    row = {"instance_type": instance_type}
+    row = {"instance_type": get_output_name(provider, instance_type)}
     for column, load in LOAD_COLUMNS.items():
         # BoaviztAPI tracks GPU load separately from CPU load (and defaults it
         # to 65%). Wattson has a single load figure, so apply it to both.
         dto = Cloud(
-            provider=PROVIDER,
+            provider=provider,
             instance_type=instance_type,
             usage={"time_workload": load, "gpu_time_workload": load},
         )
@@ -68,17 +85,22 @@ def compute_instance(instance_type: str) -> dict[str, str]:
 
 
 def main() -> None:
-    rows = [compute_instance(instance_type) for instance_type in get_instance_types()]
     boaviztapi_version = version("boaviztapi")
-    with open(OUTPUT_PATH, "w", newline="") as f:
-        f.write(f"# Source: BoaviztAPI {boaviztapi_version}\n")
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    print(
-        f"Wrote {len(rows)} instance types to {OUTPUT_PATH} "
-        f"(boaviztapi {boaviztapi_version})"
-    )
+    for provider in PROVIDERS:
+        rows = [
+            compute_instance(provider, instance_type)
+            for instance_type in get_instance_types(provider)
+        ]
+        output_path = OUTPUT_PATH.format(provider=provider)
+        with open(output_path, "w", newline="") as f:
+            f.write(f"# Source: BoaviztAPI {boaviztapi_version}\n")
+            writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        print(
+            f"Wrote {len(rows)} instance types to {output_path} "
+            f"(boaviztapi {boaviztapi_version})"
+        )
 
 
 if __name__ == "__main__":

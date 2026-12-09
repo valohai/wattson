@@ -26,3 +26,23 @@ RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS = (
     "us-west-1",  # US West (N. California)
     "us-west-2",  # US West (Oregon)
 )
+
+# What `EmissionsEstimation.details` says for a compensated region of each provider.
+# Google and Microsoft say they match all of their electricity consumption with
+# renewable energy on a global, annual basis, so all of their regions are compensated.
+# Microsoft's figure counts long-term contracts and the renewable share of the grid mix,
+# but not renewable energy credits bought on the spot market.
+COMPENSATION_DETAILS = {
+    "aws": (
+        "The non-renewable energy used in this AWS region has been compensated by renewable energy credits. "
+        "See https://sustainability.aboutamazon.com/products-services/aws-cloud"
+    ),
+    "azure": (
+        "Microsoft matched 100% of its annual global electricity consumption with renewable energy by 2025. "
+        "See https://blogs.microsoft.com/blog/2026/02/18/a-milestone-achievement-in-our-journey-to-carbon-negative/"
+    ),
+    "gcp": (
+        "Google matched 100% of its electricity consumption in 2025 with renewable energy purchases. "
+        "See https://blog.google/company-news/outreach-and-initiatives/sustainability/2026-environmental-report/"
+    ),
+}
