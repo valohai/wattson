@@ -39,7 +39,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: uv run mypy wattson --strict --show-error-codes
+      - run: uv run mypy wattson wattson_tests --strict --show-error-codes
   Build:
     runs-on: ubuntu-latest
     steps:
