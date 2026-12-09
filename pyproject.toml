@@ -41,3 +41,9 @@ omit = [
     # Scripts that fetch data over the network; run by hand, not by tests
     "wattson_datagen/*",
 ]
+
+[tool.typos.files]
+extend-exclude = [
+    # Instance type names look like typos
+    "/wattson/data/*.csv",
+]
