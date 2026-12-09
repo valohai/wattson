@@ -1,50 +1,40 @@
 # Changelog
 
-## Unreleased
+## 26.12.0 (2026-12-09)
 
-This release replaces the underlying dataset,
+This release adds Azure and Google Cloud support and replaces the underlying data,
 so **estimates will differ from those of earlier versions**.
-The Teads Engineering EC2 Carbon Emissions Dataset used until now has not been updated
-since 2022 and has been deprecated in favor of Boavizta's work.
 
 ### Changed
 
-- Instance power consumption and manufacturing emissions are now computed
-  with [BoaviztAPI](https://github.com/Boavizta/boaviztapi)
-  instead of being read from the Teads dataset.
-  For the instance types present in both datasets, the median change is:
-  - power draw: −37% at idle, −15% at 50% load, −18% at 100% load
-  - manufacturing emissions per hour: −53%
-- Manufacturing emissions are now amortized over the 6-year hardware lifetime BoaviztAPI assumes for AWS, instead of 4 years.
-- Regional grid emissions factors are now taken from the current [Cloud Carbon Footprint](https://github.com/cloud-carbon-footprint/cloud-carbon-footprint)
-  data (the Teads dataset used a 2021 snapshot of the same source),
-  so the factors for existing regions have changed.
-- PUE is now 1.135 instead of 1.2 for all regions, following Cloud Carbon Footprint.
-- `data_license` is now
-  `"Boavizta (BoaviztAPI), AGPL-3.0; Cloud Carbon Footprint, Apache-2.0"` instead
-  of `"Teads Engineering, CC BY 4.0"`.
-- The list of regions whose estimates are marked as `compensated` now follows
-  [Amazon's list of AWS regions](https://sustainability.aboutamazon.com/products-services/aws-cloud)
-  whose electricity consumption was matched by renewable energy sources in 2025:
-  24 regions, up from 5.
-- `estimate_carbon_emissions()` now requires a `provider` argument
-  (`"aws"`, `"azure"` or `"gcp"`), so existing calls need `provider="aws"` added.
-- Python 3.10 or newer is now required (previously 3.7).
+- **Breaking:** `estimate_carbon_emissions()` now requires a `provider` argument
+  (`"aws"`, `"azure"` or `"gcp"`); add `provider="aws"` to existing calls.
+- **Breaking:** Python 3.10 or newer is now required (previously 3.7).
+- The Teads EC2 dataset (last updated 2022, now deprecated) has been replaced:
+  - Instance power draw and manufacturing emissions now come from [BoaviztAPI](https://github.com/Boavizta/boaviztapi).
+    For instance types in both datasets, the median change is −37% at idle, −15% at 50% load, −18% at 100% load,
+    and −53% for manufacturing emissions, which are now amortized over 6 years instead of 4.
+  - Grid emissions factors come from current [Cloud Carbon Footprint](https://github.com/cloud-carbon-footprint/cloud-carbon-footprint)
+    data instead of a 2021 snapshot, and PUE is 1.135 instead of 1.2.
+  - `data_license` changed accordingly.
+- 24 AWS regions (up from 5) are now marked as `compensated`, following
+  [Amazon's 2025 list](https://sustainability.aboutamazon.com/products-services/aws-cloud).
+
+### Removed
+
+- `wattson.data.instance_data` and `wattson.data.region_data`;
+  use `wattson.data.load_instance_data(provider)` and `load_region_data(provider)` instead.
 
 ### Added
 
-- 858 more instance types (1,479 in total, up from 621),
-  including current-generation families such as Graviton4 (`c8g`, `m8g`, `r8g`), Xeon 6 (`c8i`, `m8i`, `r8i`) and `g7`.
-  All previously supported instance types are still supported.
-- 15 more regions (38 in total, up from 23).
-- Support for Microsoft Azure (281 instance types, 77 region names) and
-  Google Cloud (339 machine types, 44 regions):
-  pass `provider="azure"` or `provider="gcp"` to `estimate_carbon_emissions()`.
-  `EmissionsEstimation` has a new `provider` field.
-  All Azure and Google Cloud estimates are marked as `compensated`, since
-  both [Microsoft](https://blogs.microsoft.com/blog/2026/02/18/a-milestone-achievement-in-our-journey-to-carbon-negative/)
+- Azure (281 instance types, 77 regions) and Google Cloud (339 machine types, 44 regions) support,
+  and a `provider` field in `EmissionsEstimation`.
+  All Azure and Google Cloud estimates are marked as `compensated`, since both
+  [Microsoft](https://blogs.microsoft.com/blog/2026/02/18/a-milestone-achievement-in-our-journey-to-carbon-negative/)
   and [Google](https://blog.google/company-news/outreach-and-initiatives/sustainability/2026-environmental-report/)
-  say they matched all of their global electricity consumption in 2025 with renewable energy.
+  matched all of their 2025 electricity consumption with renewable energy.
+- AWS now covers 1,479 instance types (up from 621, including all previous ones)
+  and 38 regions (up from 23).
 
 ## 22.5.0 (2022-05-11)
 
