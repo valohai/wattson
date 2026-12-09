@@ -1,5 +1,3 @@
-from typing import Dict
-
 from wattson.consts import RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS
 from wattson.data import data_license, instance_data, region_data
 from wattson.interpolation import interpolate_from_table
@@ -7,7 +5,7 @@ from wattson.types import EmissionsEstimation, InstanceData, RegionData
 
 
 def compute_load_to_kwh(
-    load_to_kwh: Dict[int, float],
+    load_to_kwh: dict[int, float],
     load_percentage: float,
 ) -> float:
     # if load in instance.load_to_kwh, return it directly
@@ -77,8 +75,8 @@ def estimate_carbon_emissions(
     if region in RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS:
         compensated = True
         details = (
-            "The non-renewable energy used in this AWS region has been compensated by renewable energy credits. "  # noqa: E501
-            "See https://sustainability.aboutamazon.com/environment/the-cloud?energyType=true"  # noqa: E501
+            "The non-renewable energy used in this AWS region has been compensated by renewable energy credits. "
+            "See https://sustainability.aboutamazon.com/environment/the-cloud?energyType=true"
         )
 
     return EmissionsEstimation(

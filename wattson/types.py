@@ -1,5 +1,4 @@
 import dataclasses
-from typing import Dict
 
 
 @dataclasses.dataclass(frozen=True)
@@ -25,5 +24,5 @@ class RegionData:
 @dataclasses.dataclass(frozen=True)
 class InstanceData:
     instance_type: str
-    load_to_kwh: Dict[int, float]
+    load_to_kwh: dict[int, float]
     manufacture_co2eq_g_per_hour: float

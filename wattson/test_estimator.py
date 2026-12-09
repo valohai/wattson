@@ -63,14 +63,12 @@ def test_complete_estimate(
     assert result.compensated == has_compensation
 
 
-# fmt: off
 @pytest.mark.parametrize("value_set", [
-    dict(region="xx-mars", instance_type="db.m4.10xlarge", hours=1),
-    dict(region="eu-north-1", instance_type="deep.thought", hours=1),
-    dict(region="eu-north-1", instance_type="db.m4.10xlarge", hours=-1),
-    dict(region="eu-north-1", instance_type="db.m4.10xlarge", hours=1, load_percentage=1500),  # noqa: E501
-])
-# fmt: on
+    {"region": "xx-mars", "instance_type": "db.m4.10xlarge", "hours": 1},
+    {"region": "eu-north-1", "instance_type": "deep.thought", "hours": 1},
+    {"region": "eu-north-1", "instance_type": "db.m4.10xlarge", "hours": -1},
+    {"region": "eu-north-1", "instance_type": "db.m4.10xlarge", "hours": 1, "load_percentage": 1500},
+])  # fmt: skip
 def test_nonsensical_values(value_set: dict) -> None:  # type: ignore[type-arg]
     with pytest.raises(ValueError):
         estimate_carbon_emissions(**value_set)

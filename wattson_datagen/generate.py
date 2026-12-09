@@ -1,19 +1,17 @@
 import csv
 import io
-from typing import Dict, List
-
-import black
+import subprocess
 
 from wattson.types import InstanceData, RegionData
 
 
-def get_regions() -> List[Dict[str, str]]:
+def get_regions() -> list[dict[str, str]]:
     with open("data/aws_regions_intensity.csv") as f:
         regions_data = list(csv.DictReader(f))
     return regions_data
 
 
-def get_instances() -> List[Dict[str, str]]:
+def get_instances() -> list[dict[str, str]]:
     with open("data/aws_instances_dataset.csv") as f:
         instances_data = list(csv.DictReader(f))
     return instances_data
@@ -23,7 +21,7 @@ def convert_to_float(value: str) -> float:
     return float(value.replace(",", "."))
 
 
-def convert_region_data() -> Dict[str, RegionData]:
+def convert_region_data() -> dict[str, RegionData]:
     regions = get_regions()
     region_data = {}
     for region in regions:
@@ -44,7 +42,7 @@ INSTANCE_LOAD_KEYS = {
 }
 
 
-def convert_instance_data() -> Dict[str, InstanceData]:
+def convert_instance_data() -> dict[str, InstanceData]:
     instances = get_instances()
     instance_data = {}
     for instance in instances:
@@ -81,7 +79,11 @@ data_license = "Teads Engineering, CC BY 4.0"
     )
     print("region_data=", convert_region_data(), file=out)
     print("instance_data=", convert_instance_data(), file=out)
-    res = black.format_str(out.getvalue(), mode=black.FileMode(line_length=120))
+    res = subprocess.check_output(
+        ["ruff", "format", "--isolated", "--line-length=120", "-"],
+        input=out.getvalue(),
+        text=True,
+    )
     return res.replace("# fmt: on", "# fmt: off")
 
 

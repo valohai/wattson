@@ -1,6 +1,37 @@
 [build-system]
-requires = [
-    "setuptools>=42",
-    "wheel"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "valohai-wattson"
+dynamic = ["version"]
+description = "Carbon emissions calculator"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Valohai", email = "info@valohai.com" },
 ]
-build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "ruff>=0.17.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/valohai/wattson"
+
+[tool.hatch.version]
+path = "wattson/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/wattson",
+]
+[tool.hatch.build.targets.wheel]
+include = [
+    "/wattson",
+]
