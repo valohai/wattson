@@ -76,7 +76,7 @@ def estimate_carbon_emissions(
         compensated = True
         details = (
             "The non-renewable energy used in this AWS region has been compensated by renewable energy credits. "
-            "See https://sustainability.aboutamazon.com/environment/the-cloud?energyType=true"
+            "See https://sustainability.aboutamazon.com/products-services/aws-cloud"
         )
 
     return EmissionsEstimation(

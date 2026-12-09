@@ -23,6 +23,10 @@ since 2022 and has been deprecated in favor of Boavizta's work.
 - `data_license` is now
   `"Boavizta (BoaviztAPI), AGPL-3.0; Cloud Carbon Footprint, Apache-2.0"` instead
   of `"Teads Engineering, CC BY 4.0"`.
+- The list of regions whose estimates are marked as `compensated` now follows
+  [Amazon's list of AWS regions](https://sustainability.aboutamazon.com/products-services/aws-cloud)
+  whose electricity consumption was matched by renewable energy sources in 2025:
+  24 regions, up from 5.
 - Python 3.10 or newer is now required (previously 3.7).
 
 ### Added

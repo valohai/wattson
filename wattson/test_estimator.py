@@ -1,5 +1,6 @@
 import pytest
 
+from wattson.consts import RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS
 from wattson.data import instance_data, region_data
 from wattson.estimator import (
     calculate_scope_2,
@@ -36,7 +37,7 @@ def test_lerp() -> None:
     ("region", "has_compensation", "expected_emissions"),
     [
         ("ca-central-1", True, 5.5),
-        ("eu-north-1", False, 3.4),
+        ("eu-north-1", True, 3.4),
         ("ap-northeast-1", False, 11.7),
     ],
 )
@@ -59,6 +60,10 @@ def test_complete_estimate(
         "has been compensated by renewable energy credits" in result.details
     ) == has_compensation
     assert result.compensated == has_compensation
+
+
+def test_compensated_regions_are_known() -> None:
+    assert set(RENEWABLE_ENERGY_CREDITS_COMPENSATED_REGIONS) <= set(region_data)
 
 
 @pytest.mark.parametrize("value_set", [
